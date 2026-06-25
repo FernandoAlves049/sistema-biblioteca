@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "Sistema de Biblioteca - API",
+    "description": "Coleção completa para testar todos os endpoints do Trabalho Final de DBE.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Membros",
+      "item": [
+        {
+          "name": "Listar Membros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/membros",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["membros"]
+            }
+          }
+        },
+        {
+          "name": "Cadastrar Membro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Felipe Teste\",\n  \"endereco\": \"Rua Nova, 99\",\n  \"telefone\": \"11900000000\",\n  \"email\": \"felipe@teste.com\",\n  \"dataCadastro\": \"2026-06-22\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/membros",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["membros"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autores",
+      "item": [
+        {
+          "name": "Listar Autores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/autores",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["autores"]
+            }
+          }
+        },
+        {
+          "name": "Cadastrar Autor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Clarice Lispector\",\n  \"nacionalidade\": \"Brasileira\",\n  \"dataNascimento\": \"1920-12-10\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/autores",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["autores"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Categorias",
+      "item": [
+        {
+          "name": "Listar Categorias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/categorias",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["categorias"]
+            }
+          }
+        },
+        {
+          "name": "Cadastrar Categoria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Mistério\",\n  \"descricao\": \"Livros com foco em investigações criminais\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/categorias",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["categorias"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Livros",
+      "item": [
+        {
+          "name": "Listar Livros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/livros",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["livros"]
+            }
+          }
+        },
+        {
+          "name": "Cadastrar Livro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"A Hora da Estrela\",\n  \"isbn\": \"978-8532508122\",\n  \"anoPublicacao\": 1977,\n  \"status\": \"DISPONIVEL\",\n  \"autor\": { \"idAutor\": 1 },\n  \"categoria\": { \"idCategoria\": 1 }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/livros",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["livros"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Empréstimos",
+      "item": [
+        {
+          "name": "Listar Empréstimos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/emprestimos",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["emprestimos"]
+            }
+          }
+        },
+        {
+          "name": "Realizar Empréstimo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idMembro\": 1,\n  \"idLivro\": 2\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/emprestimos",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["emprestimos"]
+            }
+          }
+        },
+        {
+          "name": "Devolver Empréstimo",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/emprestimos/1/devolver",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["emprestimos", "1", "devolver"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

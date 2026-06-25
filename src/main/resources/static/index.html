@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão de Biblioteca</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    </script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --bg: #0f172a;
+            --surface: rgba(30, 41, 59, 0.7);
+            --surface-hover: rgba(30, 41, 59, 0.9);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-muted: #cbd5e1;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            background-image: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 { margin-top: 0; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .glass-panel {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .glass-panel:hover {
+            transform: translateY(-2px);
+            background: var(--surface-hover);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th { font-weight: 600; color: var(--text-muted); }
+
+        .status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status.disponivel { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .status.emprestado { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+        input, select, button {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.5);
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            margin-bottom: 0;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .alert.success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .readme-section {
+            margin-top: 4rem;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 3rem;
+            border-radius: 16px;
+            border: 1px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Gestão de Biblioteca</h1>
+            <p style="color: var(--text-muted);">Painel de Controle Interativo - API REST</p>
+        </div>
+
+        <div id="global-alert" class="alert"></div>
+
+        <div class="grid">
+            <!-- Painel de Empréstimo -->
+            <div class="glass-panel">
+                <h2>Realizar Empréstimo</h2>
+                <form id="form-emprestimo" onsubmit="event.preventDefault(); realizarEmprestimo();">
+                    <label>Membro (ID):</label>
+                    <select id="select-membro" required>
+                        <option value="">Carregando membros...</option>
+                    </select>
+
+                    <label>Livro Disponível:</label>
+                    <select id="select-livro" required>
+                        <option value="">Carregando livros...</option>
+                    </select>
+
+                    <button type="submit">Confirmar Empréstimo</button>
+                </form>
+            </div>
+
+            <!-- Painel de Livros -->
+            <div class="glass-panel" style="grid-column: span 2;">
+                <h2>Catálogo de Livros</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Autor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-livros">
+                        <!-- Livros renderizados via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Painel de Empréstimos Ativos -->
+            <div class="glass-panel" style="grid-column: span 2;">
+                <h2>Empréstimos Ativos</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Livro</th>
+                            <th>Membro</th>
+                            <th>Data</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-ativos">
+                        <!-- Ativos renderizados via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Seção Professor Leia Me -->
+        <div class="readme-section">
+            <h2>📖 Professor Leia Me (Documentação)</h2>
+            <p>Bem-vindo(a) ao projeto <strong>Sistema de Gestão de Biblioteca</strong>. Este projeto implementa rigorosamente todas as diretrizes solicitadas:</p>
+            <ul>
+                <li><strong>Arquitetura MVC</strong>: Classes separadas por pacotes (`controller`, `service`, `repository`, `model`, `exception`).</li>
+                <li><strong>Tratamento de Erros</strong>: Utilização do <code>@ControllerAdvice</code> para tratar globalmente exceções (`BusinessException`, `ResourceNotFoundException`), retornando JSONs claros com HTTP Status 400 ou 404.</li>
+                <li><strong>Regras de Negócio</strong>: O <code>EmprestimoService</code> garante que um membro não tenha mais de 3 empréstimos e que um livro não seja emprestado se não estiver <code>DISPONIVEL</code>.</li>
+                <li><strong>Banco de Dados MySQL</strong>: O sistema está conectado ao banco de dados relacional e é populado automaticamente pelo <code>DatabaseSeeder</code> na primeira execução, garantindo dados ricos para testes. As configurações estão no <code>application.properties</code>.</li>
+            </ul>
+
+            <h3>Diagrama de Classes Implementado</h3>
+            <div class="mermaid">
+classDiagram
+class StatusLivro {
+    <<enumeration>>
+    DISPONIVEL
+    EMPRESTADO
+    RESERVADO
+}
+class Autor {
+    +Long id
+    +String nome
+    +String nacionalidade
+    +LocalDate dataNascimento
+}
+class Categoria {
+    +Long id
+    +String nome
+    +String descricao
+}
+class Livro {
+    +Long id
+    +String titulo
+    +String isbn
+    +Integer anoPublicacao
+    +String status
+    +emprestar()
+    +devolver()
+}
+class Membro {
+    +Long id
+    +String nome
+    +String email
+    +String endereco
+    +String telefone
+    +LocalDate dataCadastro
+    +realizarEmprestimo()
+    +devolverLivro()
+}
+class Emprestimo {
+    +Long id
+    +LocalDate dataEmprestimo
+    +LocalDate dataDevolucao
+}
+
+Livro --> StatusLivro
+Livro "*" --> "1" Autor
+Livro "*" --> "1" Categoria
+Emprestimo "*" --> "1" Livro
+Emprestimo "*" --> "1" Membro
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8081';
+
+        function showAlert(message, isError = false) {
+            const alertEl = document.getElementById('global-alert');
+            alertEl.textContent = message;
+            alertEl.className = 'alert ' + (isError ? 'error' : 'success');
+            alertEl.style.display = 'block';
+            setTimeout(() => alertEl.style.display = 'none', 5000);
+        }
+
+        async function carregarDados() {
+            try {
+                // Carregar Livros
+                const resLivros = await fetch(`${API_URL}/livros`);
+                const livros = await resLivros.json();
+                
+                const tbodyLivros = document.getElementById('tabela-livros');
+                tbodyLivros.innerHTML = '';
+                const selectLivro = document.getElementById('select-livro');
+                selectLivro.innerHTML = '<option value="">Selecione um livro</option>';
+
+                livros.forEach(livro => {
+                    const statusClass = livro.status === 'DISPONIVEL' ? 'disponivel' : 'emprestado';
+                    tbodyLivros.innerHTML += `
+                        <tr>
+                            <td>${livro.id}</td>
+                            <td>${livro.titulo}</td>
+                            <td>${livro.autor.nome}</td>
+                            <td><span class="status ${statusClass}">${livro.status}</span></td>
+                        </tr>
+                    `;
+
+                    if (livro.status === 'DISPONIVEL') {
+                        selectLivro.innerHTML += `<option value="${livro.id}">${livro.titulo}</option>`;
+                    }
+                });
+
+                // Carregar Membros
+                const resMembros = await fetch(`${API_URL}/membros`);
+                const membros = await resMembros.json();
+                const selectMembro = document.getElementById('select-membro');
+                selectMembro.innerHTML = '<option value="">Selecione um membro</option>';
+                membros.forEach(membro => {
+                    selectMembro.innerHTML += `<option value="${membro.id}">${membro.nome} (ID: ${membro.id})</option>`;
+                });
+
+                // Carregar Empréstimos Ativos
+                const resAtivos = await fetch(`${API_URL}/emprestimos/ativos`);
+                const ativos = await resAtivos.json();
+                const tbodyAtivos = document.getElementById('tabela-ativos');
+                tbodyAtivos.innerHTML = '';
+
+                ativos.forEach(emp => {
+                    tbodyAtivos.innerHTML += `
+                        <tr>
+                            <td>${emp.id}</td>
+                            <td>${emp.livro.titulo}</td>
+                            <td>${emp.membro.nome}</td>
+                            <td>${emp.dataEmprestimo}</td>
+                            <td><button onclick="devolverLivro(${emp.id})" style="padding: 0.5rem; font-size: 0.8rem;">Devolver</button></td>
+                        </tr>
+                    `;
+                });
+
+            } catch (error) {
+                showAlert('Erro de conexão com a API REST.', true);
+            }
+        }
+
+        async function realizarEmprestimo() {
+            const membroId = document.getElementById('select-membro').value;
+            const livroId = document.getElementById('select-livro').value;
+
+            if (!membroId || !livroId) {
+                showAlert('Selecione membro e livro.', true);
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/emprestimos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ membroId: parseInt(membroId), livroId: parseInt(livroId) })
+                });
+
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    throw new Error(errorData.message || 'Erro desconhecido');
+                }
+
+                showAlert('Empréstimo realizado com sucesso!');
+                carregarDados();
+            } catch (err) {
+                showAlert(err.message, true);
+            }
+        }
+
+        async function devolverLivro(id) {
+            try {
+                const res = await fetch(`${API_URL}/emprestimos/${id}/devolver`, {
+                    method: 'PUT'
+                });
+
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    throw new Error(errorData.message || 'Erro desconhecido');
+                }
+
+                showAlert('Livro devolvido com sucesso!');
+                carregarDados();
+            } catch (err) {
+                showAlert(err.message, true);
+            }
+        }
+
+        // Inicializar
+        window.onload = carregarDados;
+    </script>
+</body>
+</html>

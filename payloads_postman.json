@@ -1,0 +1,58 @@
+{
+  "cadastrar_autor": {
+    "method": "POST",
+    "url": "http://localhost:8081/autores",
+    "body": {
+      "nome": "J.K. Rowling",
+      "nacionalidade": "Britânica",
+      "dataNascimento": "1965-07-31"
+    }
+  },
+  "cadastrar_categoria": {
+    "method": "POST",
+    "url": "http://localhost:8081/categorias",
+    "body": {
+      "nome": "Aventura",
+      "descricao": "Livros com muita ação e descobrimentos"
+    }
+  },
+  "cadastrar_membro": {
+    "method": "POST",
+    "url": "http://localhost:8081/membros",
+    "body": {
+      "nome": "Pedro Silva",
+      "email": "pedro@email.com",
+      "endereco": "Rua das Flores, 12",
+      "telefone": "11912345678",
+      "dataCadastro": "2026-06-22"
+    }
+  },
+  "cadastrar_livro": {
+    "method": "POST",
+    "url": "http://localhost:8081/livros",
+    "body": {
+      "titulo": "Harry Potter e a Pedra Filosofal",
+      "isbn": "978-8532511010",
+      "anoPublicacao": 1997,
+      "status": "DISPONIVEL",
+      "autor": {
+        "idAutor": 6
+      },
+      "categoria": {
+        "idCategoria": 6
+      }
+    }
+  },
+  "realizar_emprestimo": {
+    "method": "POST",
+    "url": "http://localhost:8081/emprestimos",
+    "body": {
+      "membro": {
+        "idMembro": 1
+      },
+      "livro": {
+        "idLivro": 1
+      }
+    }
+  }
+}
